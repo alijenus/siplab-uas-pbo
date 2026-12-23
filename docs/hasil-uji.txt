@@ -1,0 +1,10 @@
+UJB01 - Menyimpan anggota baru A007 dengan data lengkap - BERHASIL: muncul pesan "Data berhasil disimpan." dan data masuk ke tabel anggota
+UJB02 - Menyimpan anggota dengan ID yang sudah terdaftar (A007) - BERHASIL: ditolak dengan pesan "Data ditolak: kode/ID atau NIM/NIDN tersebut sudah terdaftar."
+UJB03 - Mengubah nama anggota A007 lalu menghapusnya - BERHASIL: nama berubah menjadi "Coba Diubah", lalu data terhapus dari database
+UJB04 - Mencari anggota dengan kata kunci "siti" - BERHASIL: tampil 1 data, yaitu Siti Rahmawati
+UJB05 - Menyimpan alat dengan stok "abc" lalu "-5" - BERHASIL: keduanya ditolak dengan pesan "Stok harus berupa angka bulat." dan "Stok tidak boleh negatif."
+UJB06 - Mahasiswa A001 meminjam 3 unit (batas 2 unit) - BERHASIL: ditolak dengan pesan "Melebihi batas pinjam Mahasiswa (2 alat). Masih dipinjam: 0, diminta sekarang: 3."
+UJB07 - Dosen A004 meminjam E001 1 unit dan E004 3 unit (stok E004 hanya 2) - BERHASIL: ditolak dengan pesan "Stok Proyektor tidak cukup.", rollback berjalan sehingga stok dan jumlah transaksi tidak berubah
+UJB08 - Mahasiswa A001 meminjam E001 dan N001 masing-masing 1 unit - BERHASIL: transaksi PJ-20261218-001 tersimpan (1 header, 2 detail), bukti tampil, stok E001 8 menjadi 7 dan N001 10 menjadi 9
+UJB09 - Mengembalikan pinjaman UJB08 terlambat 2 hari - BERHASIL: terlambat 2 hari, total denda Rp14.000, stok kembali menjadi 8 dan 10
+UJB10 - Menampilkan rekap 01-12-2026 s.d. 31-12-2026 dan menyimpannya ke PDF - BERHASIL: rekap 4 anggota tampil, total denda A001 Rp28.000 sesuai, file PDF berhasil tersimpan

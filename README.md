@@ -1,7 +1,7 @@
 # SIPLab - Sistem Informasi Peminjaman Alat Laboratorium
 
 UAS Praktek Pemrograman Berorientasi Objek (SOB213)
-Nama: Ali Akbar Jendral Nusantara | NIM: (isi NIM lengkap) | Varian: 0 (SIPLab)
+Nama: Ali Akbar Jendral Nusantara | NIM: 202553100 | Varian: 0 (SIPLab)
 
 ## Kebutuhan
 - JDK 17 atau lebih baru
@@ -32,6 +32,7 @@ Bila Maven terpasang: `mvn package`, lalu `java -jar target/siplab.jar`.
 ```
 ├── database/siplab.sql        Script DDL 5 tabel + data contoh
 ├── docs/rancangan/            Class diagram, ERD, pemetaan class-tabel
+├── docs/hasil-uji.txt         Catatan 10 kasus uji black-box
 ├── laporan/                   Contoh hasil cetak L1 dan L2 (PDF)
 ├── src/main/java/siplab/
 │   ├── Main.java              Menjalankan aplikasi
@@ -61,4 +62,5 @@ Bila Maven terpasang: `mvn package`, lalu `java -jar target/siplab.jar`.
 | L1 | Bukti peminjaman | `LaporanPdf.buktiPeminjaman()`, `PreviewDialog` |
 | L2 | Rekap per periode | `LaporanDao`, `LaporanPdf.rekapPeriode()`, `RekapForm` |
 | Q1 | Exception handling | `Ui.jalankan()`, `PesanDatabase`, try-with-resources di `dao` |
-| Q2, Q3 | Pengujian, catatan refactoring | Diisi di Template Pengerjaan UAS PBO |
+| Q2 | Pengujian | `docs/hasil-uji.txt`, disalin ke Template Pengerjaan UAS PBO |
+| Q3 | Catatan refactoring | Diisi di Template Pengerjaan UAS PBO |

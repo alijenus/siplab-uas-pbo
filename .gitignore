@@ -3,3 +3,7 @@ target/
 .classpath
 .project
 .settings/
+
+# Dibuat otomatis oleh ekstensi VS Code
+workspace/
+.github/modernize/
