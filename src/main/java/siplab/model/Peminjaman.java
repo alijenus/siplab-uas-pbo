@@ -10,16 +10,15 @@ import java.util.List;
 public class Peminjaman {
     private String no;
     private LocalDate tanggal;
-    private LocalDate jatuhTempo;
     private Anggota anggota;
     private Petugas petugas;
-    private StatusPeminjaman status = StatusPeminjaman.DIPINJAM;
-    private final List<DetailPeminjaman> daftarDetail = new ArrayList<>();
+    private StatusPinjam status = StatusPinjam.DIPINJAM;
+    private final List<DetailPeminjaman> detail = new ArrayList<>();
 
     public Peminjaman() {
     }
 
-    /** Transaksi baru: jatuh tempo dihitung dari lama pinjam jenis anggota. */
+    /** Transaksi baru; nomornya dibuat PeminjamanDao saat disimpan. */
     public Peminjaman(LocalDate tanggal, Anggota anggota, Petugas petugas) {
         if (tanggal == null) {
             throw new IllegalArgumentException("Tanggal pinjam wajib diisi.");
@@ -30,65 +29,68 @@ public class Peminjaman {
         this.tanggal = tanggal;
         this.anggota = anggota;
         this.petugas = petugas;
-        this.jatuhTempo = tanggal.plusDays(anggota.getLamaPinjam());
     }
 
     /** Transaksi yang dibaca kembali dari database. */
-    public Peminjaman(String no, LocalDate tanggal, LocalDate jatuhTempo, Anggota anggota,
-                      Petugas petugas, StatusPeminjaman status) {
+    public Peminjaman(String no, LocalDate tanggal, Anggota anggota, Petugas petugas, StatusPinjam status) {
         this(tanggal, anggota, petugas);
         this.no = no;
-        this.jatuhTempo = jatuhTempo;
         this.status = status;
     }
 
     /** Alat yang sama tidak dibuat dua baris, melainkan jumlahnya ditambah. */
-    public void tambahDetail(Alat alat, int jumlah) {
-        for (DetailPeminjaman detail : daftarDetail) {
-            if (detail.getAlat().getKode().equals(alat.getKode())) {
-                detail.setJumlah(detail.getJumlah() + jumlah);
-                return;
+    public DetailPeminjaman tambahDetail(Alat alat, int jumlah) {
+        for (DetailPeminjaman d : detail) {
+            if (d.getAlat().getKode().equals(alat.getKode())) {
+                d.setJumlah(d.getJumlah() + jumlah);
+                return d;
             }
         }
-        tambahDetail(new DetailPeminjaman(alat, jumlah));
+        return tambahDetail(new DetailPeminjaman(alat, jumlah));
     }
 
-    public void tambahDetail(DetailPeminjaman detail) {
-        daftarDetail.add(detail);
+    public DetailPeminjaman tambahDetail(DetailPeminjaman baru) {
+        detail.add(baru);
+        return baru;
     }
 
-    public int getTotalUnit() {
-        int total = 0;
-        for (DetailPeminjaman detail : daftarDetail) {
-            total += detail.getJumlah();
-        }
-        return total;
+    /** getLamaPinjam() dijalankan sesuai class asli anggota: 3 hari atau 7 hari. */
+    public LocalDate getJatuhTempo() {
+        return tanggal.plusDays(anggota.getLamaPinjam());
     }
 
-    public int hitungHariTerlambat(LocalDate tanggalKembali) {
-        long selisih = ChronoUnit.DAYS.between(jatuhTempo, tanggalKembali);
+    public int hitungHariTerlambat(LocalDate tglKembali) {
+        long selisih = ChronoUnit.DAYS.between(getJatuhTempo(), tglKembali);
         return (int) Math.max(0, selisih);
     }
 
     /** Menandai semua alat kembali dan menghitung dendanya. */
-    public void kembalikan(LocalDate tanggalKembali) {
-        if (status == StatusPeminjaman.KEMBALI) {
-            throw new IllegalArgumentException("Peminjaman " + no + " sudah dikembalikan.");
+    public void kembalikan(LocalDate tglKembali) {
+        if (status == StatusPinjam.KEMBALI) {
+            throw new IllegalStateException("Transaksi " + no + " sudah dikembalikan.");
         }
-        if (tanggalKembali.isBefore(tanggal)) {
+        if (tglKembali.isBefore(tanggal)) {
             throw new IllegalArgumentException("Tanggal kembali tidak boleh sebelum tanggal pinjam.");
         }
-        int hariTerlambat = hitungHariTerlambat(tanggalKembali);
-        for (DetailPeminjaman detail : daftarDetail) {
-            detail.kembalikan(tanggalKembali, hariTerlambat);
+        int hariTerlambat = hitungHariTerlambat(tglKembali);
+        for (DetailPeminjaman d : detail) {
+            d.kembalikan(tglKembali, hariTerlambat);
         }
-        status = StatusPeminjaman.KEMBALI;
+        status = StatusPinjam.KEMBALI;
     }
 
-    public int getTotalDenda() {
+    public int getTotalUnit() {
         int total = 0;
-        for (DetailPeminjaman detail : daftarDetail) {
-            total += detail.getDenda();
+        for (DetailPeminjaman d : detail) {
+            total += d.getJumlah();
+        }
+        return total;
+    }
+
+    public long getTotalDenda() {
+        long total = 0;
+        for (DetailPeminjaman d : detail) {
+            total += d.getDenda();
         }
         return total;
     }
@@ -98,15 +100,11 @@ public class Peminjaman {
     }
 
     public void setNo(String no) {
-        this.no = Validasi.wajib(no, "Nomor peminjaman", 20);
+        this.no = no;
     }
 
     public LocalDate getTanggal() {
         return tanggal;
-    }
-
-    public LocalDate getJatuhTempo() {
-        return jatuhTempo;
     }
 
     public Anggota getAnggota() {
@@ -117,12 +115,12 @@ public class Peminjaman {
         return petugas;
     }
 
-    public StatusPeminjaman getStatus() {
+    public StatusPinjam getStatus() {
         return status;
     }
 
     /** Hanya bisa dibaca; perubahan harus lewat tambahDetail(). */
-    public List<DetailPeminjaman> getDaftarDetail() {
-        return Collections.unmodifiableList(daftarDetail);
+    public List<DetailPeminjaman> getDetail() {
+        return Collections.unmodifiableList(detail);
     }
 }

@@ -1,5 +1,7 @@
 package siplab.model;
 
+import siplab.util.Validasi;
+
 public class Petugas {
     private int id;
     private String username;

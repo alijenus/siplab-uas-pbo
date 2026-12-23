@@ -1,5 +1,5 @@
 package siplab.model;
 
-public enum StatusPeminjaman {
+public enum StatusPinjam {
     DIPINJAM, KEMBALI
 }

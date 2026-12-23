@@ -1,5 +1,7 @@
 package siplab.model;
 
+import siplab.util.Validasi;
+
 /** Superclass semua peminjam. Abstract: yang dibuat selalu Mahasiswa atau Dosen. */
 public abstract class Anggota {
     private String id;
@@ -35,7 +37,7 @@ public abstract class Anggota {
     }
 
     public void setId(String id) {
-        this.id = Validasi.wajib(id, "ID anggota", 10);
+        this.id = Validasi.wajib(id, "Kode anggota", 10);
     }
 
     public String getNama() {
@@ -43,7 +45,7 @@ public abstract class Anggota {
     }
 
     public void setNama(String nama) {
-        this.nama = Validasi.wajib(nama, "Nama anggota", 100);
+        this.nama = Validasi.wajib(nama, "Nama", 100);
     }
 
     public String getNoHp() {
@@ -51,7 +53,7 @@ public abstract class Anggota {
     }
 
     public void setNoHp(String noHp) {
-        this.noHp = Validasi.angka(noHp, "No. HP", 10, 15);
+        this.noHp = Validasi.angka(noHp, "No. HP", 8, 15);
     }
 
     /** Teks yang tampil di combo box. */

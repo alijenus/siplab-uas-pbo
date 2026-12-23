@@ -1,0 +1,53 @@
+@startuml erd
+!pragma layout smetana
+hide circle
+skinparam shadowing false
+skinparam dpi 150
+title ERD SIPLab - 5 tabel MySQL
+
+entity petugas {
+  * id : INT <<PK, AI>>
+  --
+  * username : VARCHAR(30) <<UQ>>
+  * password : CHAR(64)
+  * nama : VARCHAR(100)
+}
+entity anggota {
+  * id : VARCHAR(10) <<PK>>
+  --
+  * jenis : ENUM('MAHASISWA','DOSEN')
+  * nama : VARCHAR(100)
+  * no_hp : VARCHAR(15)
+  * nomor_induk : VARCHAR(20) <<UQ>>
+  * prodi_unit : VARCHAR(100)
+}
+entity alat {
+  * kode : VARCHAR(10) <<PK>>
+  --
+  * nama : VARCHAR(100)
+  * jenis : ENUM('ELEKTRONIK','NON_ELEKTRONIK')
+  * stok : INT  (CHECK stok >= 0)
+}
+entity peminjaman {
+  * no_peminjaman : VARCHAR(20) <<PK>>
+  --
+  * tanggal : DATE
+  * id_anggota : VARCHAR(10) <<FK>>
+  * id_petugas : INT <<FK>>
+  * status : ENUM('DIPINJAM','KEMBALI')
+}
+entity detail_peminjaman {
+  * id : INT <<PK, AI>>
+  --
+  * no_peminjaman : VARCHAR(20) <<FK>>
+  * kode_alat : VARCHAR(10) <<FK>>
+  * jumlah : INT  (CHECK jumlah > 0)
+  tgl_kembali : DATE
+  * denda : BIGINT
+}
+
+petugas ||--o{ peminjaman : mencatat (id_petugas)
+anggota ||--o{ peminjaman : meminjam (id_anggota)
+peminjaman ||--|{ detail_peminjaman : berisi (no_peminjaman)\nON DELETE CASCADE
+alat ||--o{ detail_peminjaman : dipinjam (kode_alat)
+@enduml

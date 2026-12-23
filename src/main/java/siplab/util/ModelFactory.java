@@ -1,4 +1,11 @@
-package siplab.model;
+package siplab.util;
+
+import siplab.model.Alat;
+import siplab.model.AlatElektronik;
+import siplab.model.AlatNonElektronik;
+import siplab.model.Anggota;
+import siplab.model.Dosen;
+import siplab.model.Mahasiswa;
 
 /**
  * Satu-satunya tempat yang mengubah teks `jenis` (dari database atau form) menjadi object subclass.

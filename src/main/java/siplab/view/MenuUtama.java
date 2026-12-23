@@ -1,66 +1,80 @@
 package siplab.view;
 
 import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.GridLayout;
 import javax.swing.BorderFactory;
-import javax.swing.ButtonGroup;
-import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.JToggleButton;
+import javax.swing.JTabbedPane;
 import siplab.model.Petugas;
+import siplab.util.Pesan;
 
 public class MenuUtama extends JFrame {
-    private final CardLayout tumpukan = new CardLayout();
-    private final JPanel isi = new JPanel(tumpukan);
-    private final JPanel menu = new JPanel(new GridLayout(0, 1, 0, 8));
-    private final ButtonGroup grupMenu = new ButtonGroup();
+    private final JTabbedPane tab = new JTabbedPane();
 
     public MenuUtama(Petugas petugas) {
-        super("SIPLab - Sistem Informasi Peminjaman Alat Laboratorium");
-        menu.add(Ui.judul("SIPLab"));
-        menu.add(new JLabel("<html>Petugas:<br>" + petugas.getNama() + "</html>"));
-        JToggleButton menuAwal = tambahMenu("Data Anggota", new AnggotaForm());
-        tambahMenu("Data Alat", new AlatForm());
-        tambahMenu("Transaksi", new TransaksiForm(petugas));
-        tambahMenu("Rekap Periode", new RekapForm());
-        JButton btnKeluar = new JButton("Logout");
-        btnKeluar.addActionListener(e -> logout());
-        menu.add(btnKeluar);
+        super("SIPLab - Menu Utama");
+        JMenu menuBerkas = new JMenu("Berkas");
+        JMenu menuMaster = new JMenu("Master Data");
+        JMenu menuTransaksi = new JMenu("Transaksi");
+        JMenu menuLaporan = new JMenu("Laporan");
+        tambahItem(menuBerkas, "Logout", this::logout);
+        tambahItem(menuBerkas, "Keluar", this::keluar);
+        tambahHalaman(menuMaster, "Anggota", new AnggotaForm());
+        tambahHalaman(menuMaster, "Alat", new AlatForm());
+        tambahHalaman(menuTransaksi, "Peminjaman", new TransaksiForm(petugas));
+        tambahHalaman(menuLaporan, "Laporan", new LaporanForm());
 
-        JPanel sisiKiri = new JPanel(new BorderLayout());
-        sisiKiri.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
-        sisiKiri.add(menu, BorderLayout.NORTH);
-        add(sisiKiri, BorderLayout.WEST);
-        add(isi, BorderLayout.CENTER);
+        JMenuBar menuBar = new JMenuBar();
+        menuBar.add(menuBerkas);
+        menuBar.add(menuMaster);
+        menuBar.add(menuTransaksi);
+        menuBar.add(menuLaporan);
+        setJMenuBar(menuBar);
+
+        JLabel status = new JLabel("Petugas: " + petugas.getNama());
+        status.setBorder(BorderFactory.createEmptyBorder(4, 10, 6, 10));
+        add(tab, BorderLayout.CENTER);
+        add(status, BorderLayout.SOUTH);
+
+        // Data dimuat ulang setiap tab dibuka, supaya stok dan daftar selalu terbaru
+        tab.addChangeListener(e -> muatHalamanAktif());
+        muatHalamanAktif();
 
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setSize(1280, 700);
-        setMinimumSize(getSize());
+        setSize(1192, 695);
         setLocationRelativeTo(null);
-        menuAwal.doClick();
     }
 
     /** `H extends JPanel & Halaman`: parameter harus berupa panel sekaligus punya muatData(). */
-    private <H extends JPanel & Halaman> JToggleButton tambahMenu(String nama, H halaman) {
-        halaman.setBorder(BorderFactory.createEmptyBorder(16, 8, 16, 16));
-        isi.add(halaman, nama);
-        JToggleButton tombol = new JToggleButton(nama);
-        tombol.addActionListener(e -> {
-            halaman.muatData();
-            tumpukan.show(isi, nama);
-        });
-        grupMenu.add(tombol);
-        menu.add(tombol);
-        return tombol;
+    private <H extends JPanel & Halaman> void tambahHalaman(JMenu menu, String nama, H halaman) {
+        tab.addTab(nama, halaman);
+        tambahItem(menu, nama, () -> tab.setSelectedComponent(halaman));
+    }
+
+    private void tambahItem(JMenu menu, String nama, Runnable aksi) {
+        JMenuItem item = new JMenuItem(nama);
+        item.addActionListener(e -> aksi.run());
+        menu.add(item);
+    }
+
+    private void muatHalamanAktif() {
+        ((Halaman) tab.getSelectedComponent()).muatData();
     }
 
     private void logout() {
-        if (Ui.konfirmasi(this, "Keluar dari aplikasi?")) {
+        if (Pesan.konfirmasi(this, "Logout dari aplikasi?")) {
             new LoginForm().setVisible(true);
             dispose();
+        }
+    }
+
+    private void keluar() {
+        if (Pesan.konfirmasi(this, "Keluar dari aplikasi?")) {
+            System.exit(0);
         }
     }
 }

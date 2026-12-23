@@ -1,12 +1,15 @@
 package siplab.model;
 
+import siplab.util.Validasi;
+
 public class Dosen extends Anggota {
-    public static final String JENIS = "Dosen";
+    public static final String JENIS = "DOSEN";
 
     private String nidn;
     private String unit;
 
     public Dosen() {
+        super();
     }
 
     public Dosen(String id, String nama, String noHp, String nidn, String unit) {
@@ -45,7 +48,7 @@ public class Dosen extends Anggota {
     }
 
     public void setNidn(String nidn) {
-        this.nidn = Validasi.angka(nidn, "NIDN", 5, 20);
+        this.nidn = Validasi.wajib(nidn, "NIDN", 20);
     }
 
     public String getUnit() {

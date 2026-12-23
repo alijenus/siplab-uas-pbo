@@ -1,12 +1,15 @@
 package siplab.model;
 
+import siplab.util.Validasi;
+
 public class Mahasiswa extends Anggota {
-    public static final String JENIS = "Mahasiswa";
+    public static final String JENIS = "MAHASISWA";
 
     private String nim;
     private String prodi;
 
     public Mahasiswa() {
+        super();
     }
 
     public Mahasiswa(String id, String nama, String noHp, String nim, String prodi) {
@@ -45,7 +48,7 @@ public class Mahasiswa extends Anggota {
     }
 
     public void setNim(String nim) {
-        this.nim = Validasi.angka(nim, "NIM", 5, 20);
+        this.nim = Validasi.wajib(nim, "NIM", 20);
     }
 
     public String getProdi() {
@@ -53,6 +56,6 @@ public class Mahasiswa extends Anggota {
     }
 
     public void setProdi(String prodi) {
-        this.prodi = Validasi.wajib(prodi, "Prodi", 100);
+        this.prodi = Validasi.wajib(prodi, "Program studi", 100);
     }
 }

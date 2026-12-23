@@ -1,10 +1,11 @@
 package siplab.model;
 
 public class AlatElektronik extends Alat {
-    public static final String JENIS = "Elektronik";
-    private static final int DENDA_PER_UNIT_PER_HARI = 5_000;
+    public static final String JENIS = "ELEKTRONIK";
+    private static final long DENDA_PER_UNIT_PER_HARI = 5_000;
 
     public AlatElektronik() {
+        super();
     }
 
     public AlatElektronik(String kode, String nama, int stok) {
@@ -12,7 +13,7 @@ public class AlatElektronik extends Alat {
     }
 
     @Override
-    public int hitungDenda(int hari, int jumlah) {
+    public long hitungDenda(int hari, int jumlah) {
         return hari * jumlah * DENDA_PER_UNIT_PER_HARI;
     }
 

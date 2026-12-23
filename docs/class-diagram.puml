@@ -1,0 +1,105 @@
+@startuml class-diagram
+!pragma layout smetana
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam dpi 150
+title Class Diagram SIPLab - package siplab.model
+
+class Petugas {
+  -id : int
+  -username : String
+  -password : String
+  -nama : String
+}
+class Laporan {
+  -judul : String
+  -info : List<String>
+  -kolom : String[]
+  -baris : List<Object[]>
+  -ringkasan : List<String>
+}
+class AturanBisnisException
+enum StatusPinjam {
+  DIPINJAM
+  KEMBALI
+}
+class Peminjaman {
+  -no : String
+  -tanggal : LocalDate
+  -status : StatusPinjam
+  -detail : List<DetailPeminjaman>
+  +tambahDetail(alat, jumlah) : DetailPeminjaman
+  +getJatuhTempo() : LocalDate
+  +hitungHariTerlambat(tglKembali) : int
+  +kembalikan(tglKembali) : void
+  +getTotalUnit() : int
+  +getTotalDenda() : long
+}
+class DetailPeminjaman {
+  -id : int
+  -jumlah : int
+  -tglKembali : LocalDate
+  -denda : long
+  +hitungDenda(hariTerlambat) : long
+}
+abstract class Anggota {
+  -id : String
+  -nama : String
+  -noHp : String
+  #Anggota()
+  #Anggota(id, nama, noHp)
+  +{abstract} getBatasPinjam() : int
+  +{abstract} getLamaPinjam() : int
+  +{abstract} getJenis() : String
+  +{abstract} getNomorInduk() : String
+  +{abstract} getProdiUnit() : String
+  +getId() / setId(String)
+  +getNama() / setNama(String)
+  +getNoHp() / setNoHp(String)
+}
+class Mahasiswa {
+  -nim : String
+  -prodi : String
+  +Mahasiswa()
+  +Mahasiswa(id, nama, noHp, nim, prodi)
+  +getBatasPinjam() : int   <<2 alat>>
+  +getLamaPinjam() : int    <<3 hari>>
+}
+class Dosen {
+  -nidn : String
+  -unit : String
+  +Dosen()
+  +Dosen(id, nama, noHp, nidn, unit)
+  +getBatasPinjam() : int   <<5 alat>>
+  +getLamaPinjam() : int    <<7 hari>>
+}
+abstract class Alat {
+  -kode : String
+  -nama : String
+  -stok : int
+  +Alat()
+  +Alat(kode, nama, stok)
+  +{abstract} hitungDenda(hari : int, jumlah : int) : long
+  +hitungDenda(hari : int) : long
+  +{abstract} getJenis() : String
+  +getKode() / setKode(String)
+  +getNama() / setNama(String)
+  +getStok() / setStok(int)
+}
+class AlatElektronik {
+  +hitungDenda(hari, jumlah) : long  <<Rp5.000/unit/hari>>
+}
+class AlatNonElektronik {
+  +hitungDenda(hari, jumlah) : long  <<Rp2.000/unit/hari>>
+}
+
+Petugas "1" -- "0..*" Peminjaman : mencatat >
+Peminjaman o-- "1" Anggota : anggota
+Peminjaman --> StatusPinjam
+Peminjaman "1" *-- "1..*" DetailPeminjaman : detail
+DetailPeminjaman "*" --> "1" Alat : alat
+Anggota <|-- Mahasiswa
+Anggota <|-- Dosen
+Alat <|-- AlatElektronik
+Alat <|-- AlatNonElektronik
+@enduml

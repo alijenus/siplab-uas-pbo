@@ -7,8 +7,8 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import siplab.model.Alat;
-import siplab.model.ModelFactory;
 import siplab.util.Koneksi;
+import siplab.util.ModelFactory;
 
 public class AlatDao implements Dao<Alat> {
 
@@ -24,22 +24,26 @@ public class AlatDao implements Dao<Alat> {
 
     /** INSERT dan UPDATE di atas sengaja memakai urutan parameter yang sama. */
     private void jalankan(String sql, Alat alat) throws SQLException {
-        try (Connection koneksi = Koneksi.buka();
-             PreparedStatement ps = koneksi.prepareStatement(sql)) {
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, alat.getJenis());
             ps.setString(2, alat.getNama());
             ps.setInt(3, alat.getStok());
             ps.setString(4, alat.getKode());
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("Alat dengan kode " + alat.getKode() + " tidak ditemukan.");
+            }
         }
     }
 
     @Override
     public void hapus(String kode) throws SQLException {
-        try (Connection koneksi = Koneksi.buka();
-             PreparedStatement ps = koneksi.prepareStatement("DELETE FROM alat WHERE kode = ?")) {
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement("DELETE FROM alat WHERE kode = ?")) {
             ps.setString(1, kode);
-            ps.executeUpdate();
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("Alat dengan kode " + kode + " tidak ditemukan.");
+            }
         }
     }
 
@@ -57,8 +61,8 @@ public class AlatDao implements Dao<Alat> {
     public List<Alat> cari(String kataKunci, String jenis) throws SQLException {
         String sql = "SELECT kode, jenis, nama, stok FROM alat "
                 + "WHERE (kode LIKE ? OR nama LIKE ?) AND (? = '' OR jenis = ?) ORDER BY kode";
-        try (Connection koneksi = Koneksi.buka();
-             PreparedStatement ps = koneksi.prepareStatement(sql)) {
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, "%" + kataKunci + "%");
             ps.setString(2, "%" + kataKunci + "%");
             ps.setString(3, jenis);
@@ -66,11 +70,28 @@ public class AlatDao implements Dao<Alat> {
             try (ResultSet rs = ps.executeQuery()) {
                 List<Alat> hasil = new ArrayList<>();
                 while (rs.next()) {
-                    hasil.add(ModelFactory.buatAlat(rs.getString("jenis"), rs.getString("kode"),
-                            rs.getString("nama"), rs.getInt("stok")));
+                    hasil.add(bacaBaris(rs));
                 }
                 return hasil;
             }
         }
+    }
+
+    @Override
+    public Alat cariById(String kode) throws SQLException {
+        String sql = "SELECT kode, jenis, nama, stok FROM alat WHERE kode = ?";
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, kode);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? bacaBaris(rs) : null;
+            }
+        }
+    }
+
+    /** Kolom jenis menentukan subclass yang dibuat. */
+    private Alat bacaBaris(ResultSet rs) throws SQLException {
+        return ModelFactory.buatAlat(rs.getString("jenis"), rs.getString("kode"),
+                rs.getString("nama"), rs.getInt("stok"));
     }
 }

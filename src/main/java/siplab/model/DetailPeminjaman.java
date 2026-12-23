@@ -4,10 +4,11 @@ import java.time.LocalDate;
 
 /** Satu baris alat di dalam Peminjaman (composition: tidak berdiri sendiri tanpa Peminjaman). */
 public class DetailPeminjaman {
+    private int id;
     private Alat alat;
     private int jumlah;
     private LocalDate tglKembali;
-    private int denda;
+    private long denda;
 
     public DetailPeminjaman() {
     }
@@ -17,16 +18,26 @@ public class DetailPeminjaman {
         setJumlah(jumlah);
     }
 
-    public DetailPeminjaman(Alat alat, int jumlah, LocalDate tglKembali, int denda) {
+    /** Detail yang dibaca kembali dari database. */
+    public DetailPeminjaman(int id, Alat alat, int jumlah, LocalDate tglKembali, long denda) {
         this(alat, jumlah);
+        this.id = id;
         this.tglKembali = tglKembali;
         this.denda = denda;
     }
 
     /** `alat` bertipe superclass, jadi hitungDenda() milik subclass yang berjalan (dynamic binding). */
+    public long hitungDenda(int hariTerlambat) {
+        return alat.hitungDenda(hariTerlambat, jumlah);
+    }
+
     void kembalikan(LocalDate tanggal, int hariTerlambat) {
         this.tglKembali = tanggal;
-        this.denda = alat.hitungDenda(hariTerlambat, jumlah);
+        this.denda = hitungDenda(hariTerlambat);
+    }
+
+    public int getId() {
+        return id;
     }
 
     public Alat getAlat() {
@@ -55,7 +66,7 @@ public class DetailPeminjaman {
         return tglKembali;
     }
 
-    public int getDenda() {
+    public long getDenda() {
         return denda;
     }
 }

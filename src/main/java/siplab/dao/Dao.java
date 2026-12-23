@@ -12,4 +12,7 @@ public interface Dao<T> {
     void hapus(String kunci) throws SQLException;
 
     List<T> cariSemua() throws SQLException;
+
+    /** Mengembalikan null bila tidak ditemukan. */
+    T cariById(String kunci) throws SQLException;
 }

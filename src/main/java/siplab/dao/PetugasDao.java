@@ -13,8 +13,8 @@ public class PetugasDao {
     public Petugas login(String username, String password) throws SQLException {
         String sql = "SELECT id, username, password, nama FROM petugas "
                 + "WHERE username = ? AND password = SHA2(?, 256)";
-        try (Connection koneksi = Koneksi.buka();
-             PreparedStatement ps = koneksi.prepareStatement(sql)) {
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, username);
             ps.setString(2, password);
             try (ResultSet rs = ps.executeQuery()) {

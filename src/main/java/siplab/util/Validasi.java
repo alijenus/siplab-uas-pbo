@@ -1,13 +1,13 @@
-package siplab.model;
+package siplab.util;
 
 /** Pemeriksaan nilai yang dipakai bersama oleh setter semua class model. */
-final class Validasi {
+public final class Validasi {
     private Validasi() {
     }
 
-    static String wajib(String nilai, String namaKolom, int maksimal) {
+    public static String wajib(String nilai, String namaKolom, int maksimal) {
         if (nilai == null || nilai.isBlank()) {
-            throw new IllegalArgumentException(namaKolom + " wajib diisi.");
+            throw new IllegalArgumentException(namaKolom + " tidak boleh kosong.");
         }
         String bersih = nilai.trim();
         if (bersih.length() > maksimal) {
@@ -16,7 +16,7 @@ final class Validasi {
         return bersih;
     }
 
-    static String angka(String nilai, String namaKolom, int minimal, int maksimal) {
+    public static String angka(String nilai, String namaKolom, int minimal, int maksimal) {
         String bersih = wajib(nilai, namaKolom, maksimal);
         if (!bersih.matches("[0-9]+") || bersih.length() < minimal) {
             throw new IllegalArgumentException(

@@ -11,7 +11,8 @@
             "type": "java",
             "name": "Demo Polimorfisme (konsol)",
             "request": "launch",
-            "mainClass": "siplab.DemoPolimorfisme"
+            "mainClass": "siplab.Main",
+            "args": "--demo"
         }
     ]
 }

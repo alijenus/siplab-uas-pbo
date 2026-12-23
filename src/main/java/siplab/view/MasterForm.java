@@ -2,9 +2,8 @@ package siplab.view;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
-import java.awt.GridLayout;
 import java.sql.SQLException;
-import java.util.List;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -15,40 +14,38 @@ import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import siplab.dao.Dao;
+import siplab.util.Pesan;
 
 /**
- * Kerangka form CRUD: tabel, pencarian, dan tombol. AnggotaForm dan AlatForm hanya mengisi
- * bagian yang berbeda lewat method abstract di bawah.
+ * Kerangka form CRUD: input, tombol, pencarian, dan tabel. AnggotaForm dan AlatForm hanya
+ * mengisi bagian yang berbeda lewat method abstract di bawah.
  */
 abstract class MasterForm<T> extends JPanel implements Halaman {
-    private static final String SEMUA_JENIS = "Semua jenis";
-
+    private final String namaData;
     private final Dao<T> dao;
-    private final JTextField kolomKunci;
-    private final JPanel panelInput = new JPanel(new GridLayout(0, 2, 8, 8));
-    private final JTextField txtCari = new JTextField(14);
+    private final JPanel panelInput = Ui.panelInput();
+    private final JTextField txtCari = new JTextField(15);
     private final JComboBox<String> cmbFilter = new JComboBox<>();
-    private final JButton btnSimpan = new JButton("Simpan");
-    private final JButton btnUbah = new JButton("Ubah");
-    private final JButton btnHapus = new JButton("Hapus");
-    private final DefaultTableModel model;
-    private final JTable tabel;
-    private List<T> daftar = List.of();
+    protected final DefaultTableModel model;
+    protected final JTable tabel;
 
-    /** kolomKunci adalah input primary key; dikunci saat mengubah data lama. */
-    MasterForm(String judul, Dao<T> dao, JTextField kolomKunci, String[] daftarJenis, String... kolomTabel) {
-        super(new BorderLayout(16, 0));
+    MasterForm(String namaData, Dao<T> dao, String[] daftarJenis, String... kolomTabel) {
+        super(new BorderLayout(0, 8));
+        this.namaData = namaData;
         this.dao = dao;
-        this.kolomKunci = kolomKunci;
         this.model = Ui.modelTabel(kolomTabel);
         this.tabel = Ui.tabel(model);
-        cmbFilter.addItem(SEMUA_JENIS);
+        tabel.setAutoCreateRowSorter(true); // klik judul kolom untuk mengurutkan
+        cmbFilter.addItem("Semua jenis");
         for (String jenis : daftarJenis) {
             cmbFilter.addItem(jenis);
         }
-        susunTampilan(judul);
-        pasangAksi();
-        aturTombol(false);
+        susunTampilan();
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting() && tabel.getSelectedRow() >= 0) {
+                tampilkanPilihan();
+            }
+        });
     }
 
     /** Membuat object dari input; setter model melempar IllegalArgumentException bila tidak sah. */
@@ -58,95 +55,106 @@ abstract class MasterForm<T> extends JPanel implements Halaman {
 
     protected abstract void kosongkanForm();
 
-    protected abstract Object[] barisTabel(T data);
+    /** Isi input primary key, dipakai saat menghapus. */
+    protected abstract String bacaKode();
 
-    protected abstract List<T> cari(String kataKunci, String jenis) throws SQLException;
+    /** Mencari data lalu menampilkannya di tabel; jenis kosong berarti semua. Kolom pertama = kode. */
+    protected abstract void isiTabel(String kataKunci, String jenis) throws SQLException;
 
-    protected final void tambahInput(JComponent label, JComponent input) {
-        panelInput.add(label);
-        panelInput.add(input);
+    protected final void tambahInput(JLabel label, JComponent input) {
+        Ui.tambahBaris(panelInput, panelInput.getComponentCount() / 2, label, input);
     }
 
-    private void susunTampilan(String judul) {
-        JButton btnBersih = new JButton("Bersihkan");
-        btnBersih.addActionListener(e -> bersihkan());
-        JPanel panelTombol = new JPanel(new GridLayout(2, 2, 8, 8));
-        panelTombol.add(btnSimpan);
-        panelTombol.add(btnUbah);
-        panelTombol.add(btnHapus);
-        panelTombol.add(btnBersih);
+    private void susunTampilan() {
+        Ui.beriJudul(panelInput, "Data " + namaData);
+        JPanel atas = new JPanel(new BorderLayout());
+        atas.add(panelInput, BorderLayout.NORTH);
+        atas.add(panelTombol(), BorderLayout.CENTER);
+        atas.add(panelCari(), BorderLayout.SOUTH);
+        setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
+        add(atas, BorderLayout.NORTH);
+        add(new JScrollPane(tabel), BorderLayout.CENTER);
+    }
 
-        JPanel susunanInput = new JPanel(new BorderLayout(0, 16));
-        susunanInput.add(panelInput, BorderLayout.NORTH);
-        susunanInput.add(panelTombol, BorderLayout.CENTER);
-        JPanel sisiInput = new JPanel(new BorderLayout());
-        sisiInput.add(susunanInput, BorderLayout.NORTH);
+    private JPanel panelTombol() {
+        JButton btnSimpan = new JButton("Simpan");
+        JButton btnUbah = new JButton("Ubah");
+        JButton btnHapus = new JButton("Hapus");
+        JButton btnBersihkan = new JButton("Bersihkan");
+        btnSimpan.addActionListener(e -> proses("disimpan", () -> dao.simpan(bacaForm())));
+        btnUbah.addActionListener(e -> proses("diubah", () -> dao.ubah(bacaForm())));
+        btnHapus.addActionListener(e -> hapus());
+        btnBersihkan.addActionListener(e -> bersihkan());
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        panel.add(btnSimpan);
+        panel.add(btnUbah);
+        panel.add(btnHapus);
+        panel.add(btnBersihkan);
+        return panel;
+    }
 
+    private JPanel panelCari() {
         JButton btnCari = new JButton("Cari");
-        btnCari.addActionListener(e -> muatData());
-        JPanel panelCari = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        panelCari.add(new JLabel("Cari kode/nama:"));
-        panelCari.add(txtCari);
-        panelCari.add(cmbFilter);
-        panelCari.add(btnCari);
-        JPanel sisiTabel = new JPanel(new BorderLayout(0, 8));
-        sisiTabel.add(panelCari, BorderLayout.NORTH);
-        sisiTabel.add(new JScrollPane(tabel), BorderLayout.CENTER);
-
-        add(Ui.judul(judul), BorderLayout.NORTH);
-        add(sisiInput, BorderLayout.WEST);
-        add(sisiTabel, BorderLayout.CENTER);
+        JButton btnSemua = new JButton("Tampilkan semua");
+        btnCari.addActionListener(e -> cari());
+        txtCari.addActionListener(e -> cari());
+        btnSemua.addActionListener(e -> muatData());
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
+        panel.add(new JLabel("Cari nama / kode:"));
+        panel.add(txtCari);
+        panel.add(cmbFilter);
+        panel.add(btnCari);
+        panel.add(btnSemua);
+        return panel;
     }
 
-    private void pasangAksi() {
-        txtCari.addActionListener(e -> muatData());
-        cmbFilter.addActionListener(e -> muatData());
-        btnSimpan.addActionListener(e -> proses("Data berhasil disimpan.", () -> dao.simpan(bacaForm())));
-        btnUbah.addActionListener(e -> proses("Data berhasil diubah.", () -> dao.ubah(bacaForm())));
-        btnHapus.addActionListener(e -> {
-            if (Ui.konfirmasi(this, "Hapus data " + kolomKunci.getText() + "?")) {
-                proses("Data berhasil dihapus.", () -> dao.hapus(kolomKunci.getText()));
-            }
-        });
-        tabel.getSelectionModel().addListSelectionListener(e -> {
-            int baris = tabel.getSelectedRow();
-            if (!e.getValueIsAdjusting() && baris >= 0) {
-                isiForm(daftar.get(baris));
-                aturTombol(true);
-            }
-        });
+    private void hapus() {
+        String kode = bacaKode();
+        if (kode.isEmpty()) {
+            Pesan.validasi(this, new IllegalArgumentException("Pilih data yang akan dihapus."));
+        } else if (Pesan.konfirmasi(this, "Hapus " + namaData.toLowerCase() + " " + kode + "?")) {
+            proses("dihapus", () -> dao.hapus(kode));
+        }
     }
 
-    private void proses(String pesanBerhasil, Ui.Aksi aksi) {
+    private void proses(String hasil, Ui.Aksi aksi) {
         if (Ui.jalankan(this, aksi)) {
-            Ui.info(this, pesanBerhasil);
+            Pesan.info(this, namaData + " berhasil " + hasil + ".");
             muatData();
         }
     }
 
-    @Override
-    public final void muatData() {
+    private void tampilkanPilihan() {
+        // Setelah diurutkan, nomor baris di layar bisa berbeda dengan nomor baris di model
+        int baris = tabel.convertRowIndexToModel(tabel.getSelectedRow());
+        String kode = (String) model.getValueAt(baris, 0);
+        Ui.jalankan(this, () -> {
+            T data = dao.cariById(kode);
+            if (data == null) {
+                throw new IllegalStateException(namaData + " " + kode + " sudah tidak ada.");
+            }
+            isiForm(data);
+        });
+    }
+
+    private void cari() {
         Ui.jalankan(this, () -> {
             String jenis = cmbFilter.getSelectedIndex() == 0 ? "" : (String) cmbFilter.getSelectedItem();
-            daftar = cari(txtCari.getText().trim(), jenis);
-            model.setRowCount(0);
-            for (T data : daftar) {
-                model.addRow(barisTabel(data));
-            }
-            bersihkan();
+            isiTabel(txtCari.getText().trim(), jenis);
         });
+    }
+
+    /** Menampilkan semua data dan mengosongkan pencarian. */
+    @Override
+    public final void muatData() {
+        txtCari.setText("");
+        cmbFilter.setSelectedIndex(0);
+        bersihkan();
+        cari();
     }
 
     private void bersihkan() {
         tabel.clearSelection();
         kosongkanForm();
-        aturTombol(false);
-    }
-
-    private void aturTombol(boolean adaPilihan) {
-        kolomKunci.setEnabled(!adaPilihan);
-        btnSimpan.setEnabled(!adaPilihan);
-        btnUbah.setEnabled(adaPilihan);
-        btnHapus.setEnabled(adaPilihan);
     }
 }
