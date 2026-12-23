@@ -17,8 +17,8 @@ import siplab.model.Peminjaman;
 import siplab.service.PeminjamanService;
 import siplab.util.Format;
 
-/** Daftar transaksi: tabel atas header, tabel bawah detail dari baris yang dipilih. */
-public class PengembalianForm extends JPanel implements Halaman {
+/** Tab Kembali: tabel atas berisi header, tabel bawah detail dari baris yang dipilih. */
+class PanelKembali extends JPanel implements Halaman {
     private final PeminjamanService service = new PeminjamanService();
     private final JTextField txtCari = new JTextField(18);
     private final InputTanggal inputTanggal = new InputTanggal(LocalDate.now());
@@ -29,16 +29,13 @@ public class PengembalianForm extends JPanel implements Halaman {
     private final JTable tabelHeader = Ui.tabel(modelHeader);
     private List<Peminjaman> daftar = List.of();
 
-    public PengembalianForm() {
+    PanelKembali() {
         super(new BorderLayout(0, 12));
         JButton btnCari = new JButton("Cari");
         JPanel panelCari = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         panelCari.add(new JLabel("Cari nomor/nama anggota:"));
         panelCari.add(txtCari);
         panelCari.add(btnCari);
-        JPanel atas = new JPanel(new BorderLayout());
-        atas.add(Ui.judul("Daftar Transaksi & Pengembalian"), BorderLayout.NORTH);
-        atas.add(panelCari, BorderLayout.CENTER);
 
         JPanel tengah = new JPanel(new GridLayout(2, 1, 0, 12));
         tengah.add(new JScrollPane(tabelHeader));
@@ -52,7 +49,7 @@ public class PengembalianForm extends JPanel implements Halaman {
         bawah.add(btnKembali);
         bawah.add(btnCetak);
 
-        add(atas, BorderLayout.NORTH);
+        add(panelCari, BorderLayout.NORTH);
         add(tengah, BorderLayout.CENTER);
         add(bawah, BorderLayout.SOUTH);
 

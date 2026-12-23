@@ -23,8 +23,8 @@ import siplab.model.Peminjaman;
 import siplab.model.Petugas;
 import siplab.service.PeminjamanService;
 
-/** Transaksi master-detail: satu anggota (header) meminjam beberapa alat (detail). */
-public class PeminjamanForm extends JPanel implements Halaman {
+/** Tab Pinjam: satu anggota (header) meminjam beberapa alat (detail). */
+class PanelPinjam extends JPanel implements Halaman {
     private final Petugas petugas;
     private final AnggotaDao anggotaDao = new AnggotaDao();
     private final AlatDao alatDao = new AlatDao();
@@ -41,7 +41,7 @@ public class PeminjamanForm extends JPanel implements Halaman {
     /** Alat yang dipilih beserta jumlahnya, belum tersimpan ke database. */
     private final Map<Alat, Integer> keranjang = new LinkedHashMap<>();
 
-    public PeminjamanForm(Petugas petugas) {
+    PanelPinjam(Petugas petugas) {
         super(new BorderLayout(0, 12));
         this.petugas = petugas;
 
@@ -64,7 +64,6 @@ public class PeminjamanForm extends JPanel implements Halaman {
         panelAlat.add(btnBuang);
 
         JPanel atas = new JPanel(new BorderLayout(0, 12));
-        atas.add(Ui.judul("Peminjaman Alat"), BorderLayout.NORTH);
         atas.add(header, BorderLayout.CENTER);
         atas.add(panelAlat, BorderLayout.SOUTH);
 

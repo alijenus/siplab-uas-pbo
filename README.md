@@ -57,7 +57,7 @@ Bila Maven terpasang: `mvn package`, lalu `java -jar target/siplab.jar`.
 | D1 | Rancangan | `docs/rancangan/` (sketsa form diisi di template) |
 | D2 | GUI dan JDBC | `view/`, `Koneksi`, `db.properties` |
 | D3 | CRUD, validasi, pencarian | `MasterForm`, `AnggotaForm`, `AlatForm` beserta DAO-nya |
-| D4 | Transaksi | `PeminjamanService`, `PeminjamanDao`, `PeminjamanForm`, `PengembalianForm` |
+| D4 | Transaksi | `PeminjamanService`, `PeminjamanDao`, `TransaksiForm` (tab `PanelPinjam` dan `PanelKembali`) |
 | L1 | Bukti peminjaman | `LaporanPdf.buktiPeminjaman()`, `PreviewDialog` |
 | L2 | Rekap per periode | `LaporanDao`, `LaporanPdf.rekapPeriode()`, `RekapForm` |
 | Q1 | Exception handling | `Ui.jalankan()`, `PesanDatabase`, try-with-resources di `dao` |

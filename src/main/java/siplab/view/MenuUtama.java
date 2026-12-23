@@ -24,8 +24,7 @@ public class MenuUtama extends JFrame {
         menu.add(new JLabel("<html>Petugas:<br>" + petugas.getNama() + "</html>"));
         JToggleButton menuAwal = tambahMenu("Data Anggota", new AnggotaForm());
         tambahMenu("Data Alat", new AlatForm());
-        tambahMenu("Peminjaman", new PeminjamanForm(petugas));
-        tambahMenu("Pengembalian", new PengembalianForm());
+        tambahMenu("Transaksi", new TransaksiForm(petugas));
         tambahMenu("Rekap Periode", new RekapForm());
         JButton btnKeluar = new JButton("Logout");
         btnKeluar.addActionListener(e -> logout());
