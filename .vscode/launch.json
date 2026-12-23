@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "SIPLab (aplikasi)",
+            "request": "launch",
+            "mainClass": "siplab.Main"
+        },
+        {
+            "type": "java",
+            "name": "Demo Polimorfisme (konsol)",
+            "request": "launch",
+            "mainClass": "siplab.DemoPolimorfisme"
+        }
+    ]
+}
